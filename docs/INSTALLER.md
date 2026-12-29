@@ -1,33 +1,42 @@
-# CATOS 17 installer
+# CATOS 17: live boot and permanent installation
 
-## Included installer
+## Live USB mode
 
-The CATOS 17 ISO is based on LineageOS PC 24. Its upstream PC build includes:
+The CATOS 17 ISO is hybrid-bootable and retains the upstream LineageOS PC 24 BIOS/UEFI boot records. Booting the USB starts a live session; this is useful for testing hardware before installing. A normal live session should not be treated as a permanent installation.
 
-- **PcInstaller** — the graphical installer app.
-- **pc-installd** — its privileged system service.
+## Permanent installation
 
-These are built into the upstream PC image; this repository does not currently maintain a separate CATOS-written installer application.
+The ISO includes the upstream **PcInstaller** Android app and its privileged **pc-installd** service from LineageOS PC 24. This is the real system installer used to place the Android PC system on internal or other supported storage. CATOS currently preserves this installer from the upstream system image; it does not provide a separately written installer.
 
 Upstream source:
-- Installer app and service: https://github.com/mateusseiboth/android_packages_apps_PcInstaller
+- Installer app and service: https://github.com/mateusseiboth/android_packages_apps_PcInstaller/tree/lineage-24.0
 - PC device tree: https://github.com/mateusseiboth/android_device_pc_x86_64/tree/lineage-24.0
 
-## What it supports
+## Installation flow
 
-The upstream installer can install the PC system into a folder on an existing supported partition, update an existing installation, or remove an installation. It supports BIOS and UEFI boot setups. Its folder-based installation model does not require repartitioning the disk.
+1. Boot the CATOS ISO from USB and verify that the live desktop works.
+2. Open **PcInstaller**.
+3. Select a supported existing partition and an installation folder.
+4. Review the target carefully and follow the installer's prompts.
+5. When it reports completion, reboot and choose the installed CATOS/LineageOS PC entry. The installed system should then start without the live USB.
 
-## Important storage limitations
+The upstream installer uses a folder-based installation on a supported existing partition. It is not a general partition manager and does not need to repartition a disk for its normal supported workflow. It supports BIOS and UEFI boot setups.
 
-The upstream installer does not assemble LVM or RAID volumes. Those volumes are reported as unsupported rather than offered as install targets. Do not try to work around this by formatting, deleting, or repartitioning them.
+## Limitations and safety
 
-## Safe CATOS 17 testing
+- LVM and RAID volumes are not supported as install targets. Do not try to bypass this by deleting or formatting partitions.
+- Never choose the live USB itself as the installation destination.
+- Back up important files and have a knowledgeable adult verify the exact destination before permanent installation.
+- The Dell Chromebox 11 Candy/Coreboot target has not been verified. Successful live boot does not guarantee that internal installation or installed boot will work on that model.
+- Do not erase the existing operating system as a test. First establish that the installer recognizes a supported target and that a recovery path is available.
 
-1. First boot the CATOS 17 ISO as a live USB and test the desktop.
-2. Do not start installation on the Dell Chromebox internal storage during initial testing.
-3. If permanent installation is later considered, have a knowledgeable adult help verify the exact target partition, make a backup, and confirm hardware compatibility first.
-4. Never select the live USB itself as the installation destination.
+## Current status
 
-## Current project status
-
-The ISO workflow downloads the upstream LineageOS PC 24 image and verifies its published checksum. The installer inside that ISO is the upstream PcInstaller. CATOS-specific installer branding and changes have not been developed or tested yet.
+| Feature | Status |
+| --- | --- |
+| Live USB boot | Preserved from upstream hybrid BIOS/UEFI ISO; build-time checks are performed by the remaster script |
+| Permanent system installer | Upstream PcInstaller and pc-installd preserved in the Android system image |
+| Install without USB | Supported by the upstream install flow when used on a supported target; not yet tested on the target Dell Chromebox |
+| Google apps | Optional upstream add-on; availability depends on upstream setup |
+| CATOS custom installer UI | Not implemented |
+| CatApps store | Catalog viewer only; not a working app download/install store |
