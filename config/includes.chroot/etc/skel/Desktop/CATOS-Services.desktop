@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CATOS Services
+Comment=View and manage system services
+Exec=xfce4-terminal --title="CATOS Services" --command="sh -lc 'catosctl status; echo; read -r -p \"Press Enter to close...\" _'"
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;
