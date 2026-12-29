@@ -4,13 +4,19 @@
 
 ## Desktop features
 
-The upstream PC image already supplies the desktop shell features CATOS uses:
+The upstream PC image supplies the desktop shell features CATOS currently uses:
 
-- **Translucent blurred taskbar**: open **Settings > System > Taskbar > Transparency and blur** to adjust or turn off the glass effect.
-- **Terminal app**: included in the upstream PC image; open it from the app launcher/search.
+- **Translucent blurred taskbar**: provided by the upstream PC image.
+- **Terminal app**: provided by the upstream PC image.
 - Desktop window management, Start menu, and PC input support are provided by the upstream platform.
 
-These are inherited upstream features, not a CATOS-written taskbar or terminal fork. The upstream changelog documents the glass taskbar and Terminal app.
+These are inherited upstream features, not CATOS-written forks.
+
+## CATOS customization work
+
+- **Boot menu theme draft:** [boot/grub/catos-theme.txt](boot/grub/catos-theme.txt). This is a GRUB2 theme resource; it is not embedded in the current ISO yet.
+- **CatApps catalog:** [catapps/catalog.json](catapps/catalog.json). This is initial app metadata, not an installer. CatFiles, CatBrowser and CATOS Settings are planned; Terminal is listed as an upstream app.
+- **CatApps installation:** not implemented. Signed APKs, a trusted catalog and Android's package-installation flow are still required.
 
 ## Base platform
 
@@ -20,27 +26,26 @@ These are inherited upstream features, not a CATOS-written taskbar or terminal f
 - Upstream live ISO: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
 - Upstream updates/changelog: https://github.com/mateusseiboth/lineage-pc-updates
 
-This repository currently downloads and checksum-verifies the upstream ISO; it does not yet build a separately customized CATOS Android image.
+The current ISO workflow downloads and checksum-verifies the upstream ISO. It does **not** yet inject the CATOS boot theme or build a customized Android system image.
 
-## Build/download the ISO
+## Build/download the current ISO
 
 1. Open **Actions**.
 2. Select **Prepare CATOS 17 ISO**.
 3. Select **Run workflow**.
 4. Download artifact **CATOS-17-Android-17-x86_64** after the workflow succeeds.
 
-## Installer, Google apps and CatApps
+This artifact is a bootable upstream LineageOS PC ISO, not yet a CATOS-customized ISO.
+
+## Installer and Google apps
 
 - **System installation:** provided by upstream PcInstaller in the live ISO.
 - **Google apps:** use the upstream Google apps add-on when offered during setup or later through System updates. Google apps are not bundled in this repository.
-- **CatApps:** planned CATOS app catalog; no working CatApps APK/store is included yet.
-
-See [docs/INSTALLER-FEATURES.md](docs/INSTALLER-FEATURES.md) for installer status.
 
 ## Hardware target
 
-The intended test device is the Dell Chromebox 11 Candy with Coreboot. Compatibility on this exact model has not been verified. Boot the live USB first and do not install to or repartition internal storage during initial testing.
+The intended test device is the Dell Chromebox 11 Candy with Coreboot. Compatibility on this exact model has not been verified. Boot the live USB first. Do not install to or repartition internal storage during initial testing.
 
 ## Project status
 
-CATOS 17 currently packages the upstream LineageOS PC 24 base image and documents CATOS-specific plans. The taskbar blur and Terminal are inherited from upstream. A CATOS-specific system build, custom installer UI, and CatApps remain future work.
+The upstream PC ISO is bootable. The CATOS GRUB theme and CatApps catalog drafts are now in the repository, but neither is integrated into the ISO yet. A customized Android system build, ISO theme integration, and working CatApps installer remain unfinished.
