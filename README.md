@@ -12,20 +12,24 @@ CATOS 17 uses the upstream LineageOS 24.0 for x86_64 PCs device project maintain
 - CPU architecture: x86_64
 - Upstream live ISO: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
 
-The upstream project supplies the PC device configuration, kernel integration, graphics stack, boot environment and installer. CATOS 17 currently packages the verified upstream ISO as its base; it does **not** yet contain a separate CATOS launcher, artwork, apps, or custom kernel. The upstream image is not modified by this workflow.
+The upstream project supplies the PC device configuration, kernel integration, graphics stack, boot environment and **PcInstaller** app/service. CATOS 17 currently packages the upstream ISO as its base; it does **not** yet contain a separate CATOS launcher, artwork, apps, custom kernel, or CATOS-written installer.
 
-## Prepare the CATOS 17 base ISO
+## Prepare the CATOS 17 ISO
 
 1. Open the **Actions** tab.
 2. Select **Prepare CATOS 17 ISO**.
 3. Tap **Run workflow**.
-4. When it succeeds, download the artifact **CATOS-17-Android-17-x86_64**.
+4. When it succeeds, download **CATOS-17-Android-17-x86_64**.
 
 The workflow downloads the upstream image and verifies it against the checksum published beside that image. It does not compile Android from source.
 
+## Installer
+
+The live ISO includes the upstream **PcInstaller** application and **pc-installd** service. It supports folder-based installation on supported existing partitions and BIOS/UEFI boot setups. It does not repartition the disk automatically. See [docs/INSTALLER.md](docs/INSTALLER.md) for limitations and safety notes.
+
 ## Hardware target
 
-The intended test device is the Dell Chromebox 11 Candy with Coreboot. x86_64 support does not guarantee that this particular Chromebox, its graphics, Wi-Fi, audio, or firmware configuration will work. Test only as a live USB system first. Do not run the installer or change internal eMMC partitions as part of this test.
+The intended test device is the Dell Chromebox 11 Candy with Coreboot. x86_64 support does not guarantee that this particular Chromebox, its graphics, Wi-Fi, audio, or firmware configuration will work. Test the live USB first. Do not install to internal storage during initial testing.
 
 ## Important
 
