@@ -29,25 +29,21 @@ Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
 2. Downloads and checksum-verifies the upstream LineageOS PC 24 ISO.
 3. Bundles CatApps and applies CATOS branding to the GRUB text menu.
 4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream boot binaries.
-5. Creates a Zstandard-compressed .iso.zst image and SHA-256 checksum.
-6. Publishes the compressed image on the GitHub Release. If it exceeds GitHub's per-file limit, it is split into numbered parts that must be joined before decompression.
+5. Creates one highly compressed XZ .iso.xz image and SHA-256 checksum.
+6. Publishes the single compressed image on the GitHub Release, provided it fits GitHub's per-file limit.
 7. Publishes a compressed-image backup as a GitHub Actions artifact (90-day retention).
 
 The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork. The upstream PcInstaller remains inside the unchanged Android system image.
 
 ## Download the release ISO
 
-The Release publishes a Zstandard-compressed .iso.zst image to reduce download size. Decompress it before writing the ISO to USB. If GitHub's 2 GB per-asset limit requires split parts, join them in order first.
+The Release publishes one XZ-compressed .iso.xz image to reduce download size. Decompress it before writing the ISO to USB.
 
-1. Open the [CATOS 17 Releases](https://github.com/AhmedAppAndroid/Catos-/releases) page and download the compressed image asset(s) and checksum.
-2. If split, join the parts:
+1. Open the [CATOS 17 Releases](https://github.com/AhmedAppAndroid/Catos-/releases) page and download the single compressed image and its checksum.
+2. Verify and decompress:
    ```bash
-   cat catos-17-android-17-x86_64.iso.zst.*.part > catos-17-android-17-x86_64.iso.zst
-   ```
-3. Verify and decompress:
-   ```bash
-   sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
-   zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
+   sha256sum -c catos-17-android-17-x86_64.iso.xz.sha256
+   xz -d catos-17-android-17-x86_64.iso.xz
    ```
 
 The compressed backup Actions artifact expires after 90 days; Release assets remain available.
