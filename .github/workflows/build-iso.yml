@@ -69,36 +69,32 @@ jobs:
             catos-17-android-17-x86_64.iso
           sha256sum catos-17-android-17-x86_64.iso > catos-17-android-17-x86_64.iso.sha256
 
-      - name: Prepare one compressed ISO for GitHub Release
+      - name: Publish single-file CATOS ISO as Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CATOS-17-Single-ISO-x86_64
+          path: |
+            catos-17-android-17-x86_64.iso
+            catos-17-android-17-x86_64.iso.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Prepare release notes
         run: |
-          set -euo pipefail
-          mkdir -p release-assets
-          zstd -T0 -5 --force catos-17-android-17-x86_64.iso -o release-assets/catos-17-android-17-x86_64.iso.zst
-          SIZE="$(stat -c%s release-assets/catos-17-android-17-x86_64.iso.zst)"
-          MAX_SIZE=2000000000
-          if [ "$SIZE" -gt "$MAX_SIZE" ]; then
-            echo "::error::Compressed ISO is $SIZE bytes. GitHub Releases cannot accept a single asset this large. No split parts were created."
-            exit 1
-          fi
-          sha256sum release-assets/catos-17-android-17-x86_64.iso.zst > release-assets/catos-17-android-17-x86_64.iso.zst.sha256
-          cp catos-17-android-17-x86_64.iso.sha256 release-assets/
-          cat > release-assets/INSTALL.txt <<'EOF'
-          CATOS 17 experimental x86_64 ISO
+          cat > release-notes.md <<EOF
+          ## CATOS 17
 
-          Download the single file:
-            catos-17-android-17-x86_64.iso.zst
+          The bootable ISO is published as one un-split file in the workflow artifact because it exceeds GitHub Releases' 2 GB per-asset limit.
 
-          Verify the compressed download:
-            sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
+          **[Download the single-file ISO artifact](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
 
-          Decompress it with Zstandard:
-            zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
+          Open the workflow run, download the `CATOS-17-Single-ISO-x86_64` artifact ZIP, and extract it to get:
+          - `catos-17-android-17-x86_64.iso`
+          - `catos-17-android-17-x86_64.iso.sha256`
 
-          Verify the resulting ISO:
-            sha256sum -c catos-17-android-17-x86_64.iso.sha256
+          Artifact retention is 90 days. Verify the ISO with `sha256sum -c catos-17-android-17-x86_64.iso.sha256`.
 
-          Live USB boot and permanent installation are provided by the upstream LineageOS PC image/PcInstaller.
-          Permanent installation on specific hardware is not guaranteed; test live boot first.
+          Live USB boot and permanent installation are provided by the upstream LineageOS PC image/PcInstaller. Test live boot first; installation on specific hardware is not guaranteed.
           EOF
 
       - name: Publish CATOS 17 GitHub Release
@@ -108,16 +104,6 @@ jobs:
           name: CATOS 17
           prerelease: false
           make_latest: true
-          fail_on_unmatched_files: true
-          files: |
-            release-assets/*
+          fail_on_unmatched_files: false
+          body_path: release-notes.md
 
-      - name: Publish CATOS 17 bootable ISO artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: CATOS-17-Custom-Bootable-x86_64
-          path: |
-            catos-17-android-17-x86_64.iso
-            catos-17-android-17-x86_64.iso.sha256
-          if-no-files-found: error
-          retention-days: 90
