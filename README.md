@@ -2,14 +2,25 @@
 
 **CATOS 17** is an experimental x86_64 PC operating-system project based on **LineageOS PC 24.0 / Android 17**.
 
+## Desktop features
+
+The upstream PC image already supplies the desktop shell features CATOS uses:
+
+- **Translucent blurred taskbar**: open **Settings > System > Taskbar > Transparency and blur** to adjust or turn off the glass effect.
+- **Terminal app**: included in the upstream PC image; open it from the app launcher/search.
+- Desktop window management, Start menu, and PC input support are provided by the upstream platform.
+
+These are inherited upstream features, not a CATOS-written taskbar or terminal fork. The upstream changelog documents the glass taskbar and Terminal app.
+
 ## Base platform
 
 - Device tree: https://github.com/mateusseiboth/android_device_pc_x86_64
 - Branch: `lineage-24.0`
 - Architecture: `x86_64`
 - Upstream live ISO: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
+- Upstream updates/changelog: https://github.com/mateusseiboth/lineage-pc-updates
 
-The upstream image provides the PC kernel, boot environment, desktop and PcInstaller. This repository currently downloads and checksum-verifies that upstream ISO; it does not yet build a separately customized CATOS Android image.
+This repository currently downloads and checksum-verifies the upstream ISO; it does not yet build a separately customized CATOS Android image.
 
 ## Build/download the ISO
 
@@ -21,10 +32,10 @@ The upstream image provides the PC kernel, boot environment, desktop and PcInsta
 ## Installer, Google apps and CatApps
 
 - **System installation:** provided by upstream PcInstaller in the live ISO.
-- **Google apps:** the upstream installer offers an optional **Include Google apps** add-on. microG is already included in the base image. Google apps are not bundled in this repository.
+- **Google apps:** use the upstream Google apps add-on when offered during setup or later through System updates. Google apps are not bundled in this repository.
 - **CatApps:** planned CATOS app catalog; no working CatApps APK/store is included yet.
 
-See [docs/INSTALLER-FEATURES.md](docs/INSTALLER-FEATURES.md) for the actual install flow and current feature status.
+See [docs/INSTALLER-FEATURES.md](docs/INSTALLER-FEATURES.md) for installer status.
 
 ## Hardware target
 
@@ -32,4 +43,4 @@ The intended test device is the Dell Chromebox 11 Candy with Coreboot. Compatibi
 
 ## Project status
 
-CATOS 17 is currently an upstream LineageOS PC 24 base image with CATOS project documentation. CATOS branding, a custom installer UI, CatApps, and a separately built CATOS system image remain future work.
+CATOS 17 currently packages the upstream LineageOS PC 24 base image and documents CATOS-specific plans. The taskbar blur and Terminal are inherited from upstream. A CATOS-specific system build, custom installer UI, and CatApps remain future work.
