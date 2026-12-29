@@ -14,12 +14,6 @@ The upstream PC base supplies the translucent taskbar, Terminal, desktop window 
 
 CatApps is currently a catalog viewer. It does not yet download or install other APKs. There is no trusted app repository or package-update backend yet.
 
-## Root support
-
-Root is **not enabled** in the current ISO. KernelSU, KernelSU Next, Magisk, APatch and KoWSU are tracked as separate possible implementations; they cannot simply all be switched on together. The current project does not build the upstream Android kernel or patch its boot image.
-
-See [docs/ROOT-SUPPORT.md](docs/ROOT-SUPPORT.md) for the exact prerequisites and compatibility status, including the KoWSU project link.
-
 ## Build the customized bootable ISO
 
 Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
@@ -30,7 +24,7 @@ Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
 4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream GRUB binaries.
 5. Publishes `CATOS-17-Custom-Bootable-x86_64` with a SHA-256 checksum (90-day artifact retention).
 
-The first customized artifact is not considered tested until the workflow succeeds and the ISO is boot-tested on a PC. The ISO is based on upstream Android; this repository does not yet compile a separate Android framework or kernel fork.
+The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork.
 
 ## Base platform
 
