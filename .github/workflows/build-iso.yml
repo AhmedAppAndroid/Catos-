@@ -45,7 +45,7 @@ jobs:
       - name: Install ISO remaster tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aria2 xorriso
+          sudo apt-get install -y aria2 xorriso zstd
 
       - name: Download and verify LineageOS PC 24 base ISO
         run: |
@@ -69,30 +69,42 @@ jobs:
             catos-17-android-17-x86_64.iso
           sha256sum catos-17-android-17-x86_64.iso > catos-17-android-17-x86_64.iso.sha256
 
-      - name: Publish single-file CATOS ISO as Actions artifact
+      - name: Compress ISO for GitHub Release
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          zstd -T0 -19 -f catos-17-android-17-x86_64.iso -o release-assets/catos-17-android-17-x86_64.iso.zst
+          sha256sum release-assets/catos-17-android-17-x86_64.iso.zst > release-assets/catos-17-android-17-x86_64.iso.zst.sha256
+          SIZE="$(stat -c%s release-assets/catos-17-android-17-x86_64.iso.zst)"
+          if [ "$SIZE" -gt 1900000000 ]; then
+            mv release-assets/catos-17-android-17-x86_64.iso.zst /tmp/catos-17-android-17-x86_64.iso.zst
+            split -b 1900M -d --additional-suffix=.part /tmp/catos-17-android-17-x86_64.iso.zst release-assets/catos-17-android-17-x86_64.iso.zst.
+            echo "Join numbered parts in order before decompressing." > release-assets/ASSEMBLE.txt
+          fi
+
+      - name: Publish compressed image as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CATOS-17-Single-ISO-x86_64
-          path: |
-            catos-17-android-17-x86_64.iso
-            catos-17-android-17-x86_64.iso.sha256
+          name: CATOS-17-Compressed-ISO-x86_64
+          path: release-assets/*
           if-no-files-found: error
           retention-days: 90
+          compression-level: 0
 
       - name: Prepare release notes
         run: |
           cat > release-notes.md <<'EOF'
           ## CATOS 17
 
-          The bootable ISO is published as one un-split file in the workflow artifact because it exceeds GitHub Releases' 2 GB per-asset limit.
+          The release includes a Zstandard-compressed bootable image (.iso.zst) to reduce download size. It is not directly bootable: decompress it to recover the .iso, then write that ISO to USB.
 
-          **[Download the single-file ISO artifact](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+          If the compressed image is split into .part files, join the parts in order before decompression:
+          cat catos-17-android-17-x86_64.iso.zst.*.part > catos-17-android-17-x86_64.iso.zst
 
-          Open the workflow run, download the `CATOS-17-Single-ISO-x86_64` artifact ZIP, and extract it to get:
-          - `catos-17-android-17-x86_64.iso`
-          - `catos-17-android-17-x86_64.iso.sha256`
+          Verify the compressed file using the supplied SHA-256 file, then decompress with:
+          zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
 
-          Artifact retention is 90 days. Verify the ISO with `sha256sum -c catos-17-android-17-x86_64.iso.sha256`.
+          Workflow run and backup artifact: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
           Live USB boot and permanent installation are provided by the upstream LineageOS PC image/PcInstaller. Test live boot first; installation on specific hardware is not guaranteed.
           EOF
@@ -105,5 +117,6 @@ jobs:
           prerelease: false
           make_latest: true
           fail_on_unmatched_files: false
+          overwrite_files: true
+          files: release-assets/*
           body_path: release-notes.md
-
