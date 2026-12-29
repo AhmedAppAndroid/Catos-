@@ -2,6 +2,13 @@
 
 **CATOS 17** is an experimental x86_64 PC distribution based on **LineageOS PC 24.0 / Android 17**.
 
+## Two ways to use CATOS
+
+- **Live USB:** boot the ISO and run CATOS without installing it. Changes made in a normal live session may not persist.
+- **Installed system:** use the included upstream **PcInstaller** to install the Android PC system into a supported folder on an existing partition. After installation, reboot and choose the installed CATOS/LineageOS PC entry. The USB is no longer needed for normal startup.
+
+This is a real installable PC system image, not a CATOS-only live desktop mockup. The installer and installation service come from the upstream LineageOS PC image; this repository does not replace them with a custom installer.
+
 ## Desktop
 
 The upstream PC base supplies the translucent taskbar, Terminal, desktop window management, Start menu and PC input support. These are upstream components, not separate CATOS forks.
@@ -14,17 +21,27 @@ The upstream PC base supplies the translucent taskbar, Terminal, desktop window 
 
 CatApps is currently a catalog viewer. It does not yet download or install other APKs. There is no trusted app repository or package-update backend yet.
 
-## Build the customized bootable ISO
+## Build the customized bootable and installable ISO
 
 Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
 
 1. Builds the CatApps Android app.
 2. Downloads and checksum-verifies the upstream LineageOS PC 24 ISO.
 3. Bundles CatApps and applies CATOS branding to the GRUB text menu.
-4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream GRUB binaries.
+4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream boot binaries.
 5. Publishes `CATOS-17-Custom-Bootable-x86_64` with a SHA-256 checksum (90-day artifact retention).
 
-The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork.
+The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork. The upstream PcInstaller remains inside the unchanged Android system image.
+
+## Install CATOS
+
+1. Boot the ISO from a USB and test that the live desktop works.
+2. Open **PcInstaller** from the live system.
+3. Choose a supported existing partition and installation folder. The installer does not support LVM or RAID targets.
+4. Carefully review the selected destination before confirming.
+5. When installation completes, reboot and select the installed CATOS/LineageOS PC entry from the boot menu.
+
+**Important:** The installer is folder-based, not a disk-partitioning wizard. It does not convert unsupported LVM storage. Never select the live USB as the destination. On the Dell Chromebox, do not install or change internal storage until compatibility and the exact target have been checked with a knowledgeable adult and important files are backed up.
 
 ## Base platform
 
@@ -33,16 +50,10 @@ The ISO is based on upstream Android; this repository does not compile a separat
 - Architecture: `x86_64`
 - Upstream live ISO: https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso
 - Upstream updates/changelog: https://github.com/mateusseiboth/lineage-pc-updates
+- Installer source: https://github.com/mateusseiboth/android_packages_apps_PcInstaller
 
-## Installer and Google apps
+## Hardware target and status
 
-- System installation uses the upstream PcInstaller.
-- Google apps are not bundled; use the upstream Google apps add-on when offered during setup or later through System updates.
+The intended test device is the Dell Chromebox 11 Candy with Coreboot. Compatibility on this exact model has not been verified. A successful ISO build proves the image was assembled, not that it has been tested on every PC. Test live boot first; permanent installation on the Chromebox is not yet verified.
 
-## Hardware target
-
-The intended test device is the Dell Chromebox 11 Candy with Coreboot. Compatibility on this exact model has not been verified. Test from a USB first; do not repartition or install to internal storage until the live system has been tested successfully.
-
-## Project status
-
-The CatApps source app, catalog and ISO remaster workflow are committed. The actual customized ISO is produced by a successful Actions run; it is not built merely by committing source files. The CATOS-branded GRUB menu is text-based; the separate graphics theme draft is not currently embedded.
+The CATOS-branded GRUB menu is text-based; the separate graphics theme draft is not currently embedded.
