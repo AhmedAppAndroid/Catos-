@@ -45,7 +45,7 @@ jobs:
       - name: Install ISO remaster tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso e2fsprogs
+          sudo apt-get install -y xorriso
 
       - name: Download and verify LineageOS PC 24 base ISO
         run: |
@@ -57,7 +57,7 @@ jobs:
           echo "$EXPECTED  catos17-upstream.iso" > upstream-check.sha256
           sha256sum --check upstream-check.sha256
 
-      - name: Remaster bootable CATOS 17 ISO
+      - name: Remaster bootable CATOS 17 ISO (preserve EROFS)
         run: |
           set -euo pipefail
           python3 scripts/remaster-catos-iso.py \
