@@ -45,7 +45,7 @@ jobs:
       - name: Install ISO remaster tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aria2 xorriso zstd
+          sudo apt-get install -y aria2 xorriso xz-utils
 
       - name: Download and verify LineageOS PC 24 base ISO
         run: |
@@ -73,13 +73,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          zstd -T0 -19 -f catos-17-android-17-x86_64.iso -o release-assets/catos-17-android-17-x86_64.iso.zst
-          sha256sum release-assets/catos-17-android-17-x86_64.iso.zst > release-assets/catos-17-android-17-x86_64.iso.zst.sha256
-          SIZE="$(stat -c%s release-assets/catos-17-android-17-x86_64.iso.zst)"
+          xz -T0 -9e -f -k catos-17-android-17-x86_64.iso
+          mv catos-17-android-17-x86_64.iso.xz release-assets/catos-17-android-17-x86_64.iso.xz
+          sha256sum release-assets/catos-17-android-17-x86_64.iso.xz > release-assets/catos-17-android-17-x86_64.iso.xz.sha256
+          SIZE="$(stat -c%s release-assets/catos-17-android-17-x86_64.iso.xz)"
           if [ "$SIZE" -gt 1900000000 ]; then
-            mv release-assets/catos-17-android-17-x86_64.iso.zst /tmp/catos-17-android-17-x86_64.iso.zst
-            split -b 1900M -d --additional-suffix=.part /tmp/catos-17-android-17-x86_64.iso.zst release-assets/catos-17-android-17-x86_64.iso.zst.
-            echo "Join numbered parts in order before decompressing." > release-assets/ASSEMBLE.txt
+            echo "The compressed ISO is still over GitHub's per-file upload limit." >&2
+            exit 1
           fi
 
       - name: Publish compressed image as Actions artifact
