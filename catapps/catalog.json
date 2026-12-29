@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "name": "CatApps",
+  "system": "CATOS 17",
+  "status": "catalog-preview",
+  "notice": "Entries are catalog definitions only. They are not installable packages until signed APKs and an installer backend are added.",
+  "apps": [
+    {
+      "id": "catos.settings",
+      "name": "CATOS Settings",
+      "description": "System settings and device preferences.",
+      "category": "System",
+      "package_name": null,
+      "download": null,
+      "status": "planned"
+    },
+    {
+      "id": "catos.terminal",
+      "name": "Terminal",
+      "description": "Command-line access supplied by the upstream PC image when available.",
+      "category": "System",
+      "package_name": null,
+      "download": null,
+      "status": "upstream-app"
+    },
+    {
+      "id": "catos.files",
+      "name": "CatFiles",
+      "description": "A CATOS-branded file manager.",
+      "category": "Productivity",
+      "package_name": null,
+      "download": null,
+      "status": "planned"
+    },
+    {
+      "id": "catos.browser",
+      "name": "CatBrowser",
+      "description": "A CATOS-branded web browser.",
+      "category": "Internet",
+      "package_name": null,
+      "download": null,
+      "status": "planned"
+    }
+  ]
+}
