@@ -1,0 +1,60 @@
+# CATOS 17 GRUB2 theme
+# Apply from the PC ISO's GRUB configuration with:
+#   set theme=/boot/grub/themes/catos/catos-theme.txt
+# This is a text-only theme so it does not depend on external artwork.
+
+title-text: "CATOS 17"
+title-font: "DejaVu Sans Bold 28"
+title-color: "#F2F4F8"
+message-font: "DejaVu Sans 12"
+message-color: "#AAB4C4"
+message-bg-color: "#101722"
+desktop-color: "#101722"
+
++ label {
+  top = 12%
+  left = 10%
+  width = 80%
+  height = 48
+  text = "CATOS 17"
+  font = "DejaVu Sans Bold 30"
+  color = "#F2F4F8"
+  align = "center"
+}
+
++ label {
+  top = 20%
+  left = 10%
+  width = 80%
+  height = 28
+  text = "ANDROID 17  |  LINEAGEOS PC 24"
+  font = "DejaVu Sans 12"
+  color = "#69D5C5"
+  align = "center"
+}
+
++ boot_menu {
+  left = 20%
+  top = 36%
+  width = 60%
+  height = 38%
+  item_font = "DejaVu Sans 16"
+  item_color = "#D9E1EC"
+  selected_item_color = "#101722"
+  selected_item_pixmap_style = "highlight_*.png"
+  icon_width = 0
+  icon_height = 0
+  item_height = 38
+  item_padding = 8
+}
+
++ label {
+  top = 91%
+  left = 5%
+  width = 90%
+  height = 22
+  text = "CATOS PROJECT  •  EXPERIMENTAL PC BUILD"
+  font = "DejaVu Sans 10"
+  color = "#8995A7"
+  align = "center"
+}
