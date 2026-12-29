@@ -1,0 +1,8 @@
+{
+  "apps": [
+    {"name":"CatFiles","description":"CATOS file manager.","status":"planned"},
+    {"name":"CatBrowser","description":"CATOS web browser.","status":"planned"},
+    {"name":"CATOS Settings","description":"CATOS system preferences.","status":"planned"},
+    {"name":"Terminal","description":"Terminal supplied by the upstream PC image.","status":"upstream-app"}
+  ]
+}
