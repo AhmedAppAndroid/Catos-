@@ -2,6 +2,12 @@ name: Build CATOS 17 Bootable ISO
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-iso.yml'
+      - 'catapps/**'
+      - 'scripts/remaster-catos-iso.py'
 
 permissions:
   contents: read
