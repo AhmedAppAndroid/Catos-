@@ -29,9 +29,29 @@ Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
 2. Downloads and checksum-verifies the upstream LineageOS PC 24 ISO.
 3. Bundles CatApps and applies CATOS branding to the GRUB text menu.
 4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream boot binaries.
-5. Publishes `CATOS-17-Custom-Bootable-x86_64` with a SHA-256 checksum (90-day artifact retention).
+5. Creates a single Zstandard-compressed ISO for the GitHub Release, plus SHA-256 checksums.
+6. Publishes the original uncompressed ISO as the `CATOS-17-Custom-Bootable-x86_64` Actions artifact (90-day retention).
 
 The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork. The upstream PcInstaller remains inside the unchanged Android system image.
+
+## Download the release ISO
+
+The GitHub Release provides one compressed file named `catos-17-android-17-x86_64.iso.zst` (not numbered `.part-00` files). Download it together with its checksum files.
+
+1. Verify the compressed file:
+   ```bash
+   sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
+   ```
+2. Decompress it (install the `zstd` utility first if needed):
+   ```bash
+   zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
+   ```
+3. Verify the resulting ISO:
+   ```bash
+   sha256sum -c catos-17-android-17-x86_64.iso.sha256
+   ```
+
+**GitHub size limit:** GitHub Releases limits each individual asset to 2 GB. The workflow compresses the ISO and checks its size before publishing. If the compressed ISO is still too large, the release step stops instead of creating numbered parts; the original single ISO remains available as the Actions artifact, or it must be hosted on a service that supports larger files.
 
 ## Install CATOS
 
