@@ -1,0 +1,36 @@
+name: Build CATOS 17 Android 17 PC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Android source builds need a large, persistent machine. Configure a
+    # Fedora x86_64 self-hosted runner with labels below; GitHub-hosted
+    # runners do not have enough disk/RAM for this build.
+    runs-on: [self-hosted, linux, x64, fedora, android-build]
+    timeout-minutes: 360
+    steps:
+      - name: Check build host
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64"
+          free -h
+          df -h .
+          command -v repo
+          command -v java
+          command -v rustup
+      - name: Build CATOS 17
+        run: bash scripts/build-catos17.sh
+      - name: Upload bootable CATOS ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: CATOS-17-Android-17-PC
+          path: |
+            out-catos/catos-17-pc.iso
+            out-catos/catos-17-pc.iso.sha256
+          if-no-files-found: error
+          retention-days: 14
