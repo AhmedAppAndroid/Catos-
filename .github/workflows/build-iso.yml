@@ -45,7 +45,7 @@ jobs:
       - name: Install ISO remaster tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aria2 xorriso
+          sudo apt-get install -y aria2 xorriso zstd
 
       - name: Download and verify LineageOS PC 24 base ISO
         run: |
@@ -69,22 +69,32 @@ jobs:
             catos-17-android-17-x86_64.iso
           sha256sum catos-17-android-17-x86_64.iso > catos-17-android-17-x86_64.iso.sha256
 
-      - name: Prepare GitHub Release assets (split files below GitHub's per-asset limit)
+      - name: Prepare one compressed ISO for GitHub Release
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          split -b 1900M -d -a 2 catos-17-android-17-x86_64.iso release-assets/catos-17-android-17-x86_64.iso.part-
+          zstd -T0 -5 --force catos-17-android-17-x86_64.iso -o release-assets/catos-17-android-17-x86_64.iso.zst
+          SIZE="$(stat -c%s release-assets/catos-17-android-17-x86_64.iso.zst)"
+          MAX_SIZE=2000000000
+          if [ "$SIZE" -gt "$MAX_SIZE" ]; then
+            echo "::error::Compressed ISO is $SIZE bytes. GitHub Releases cannot accept a single asset this large. No split parts were created."
+            exit 1
+          fi
+          sha256sum release-assets/catos-17-android-17-x86_64.iso.zst > release-assets/catos-17-android-17-x86_64.iso.zst.sha256
           cp catos-17-android-17-x86_64.iso.sha256 release-assets/
           cat > release-assets/INSTALL.txt <<'EOF'
           CATOS 17 experimental x86_64 ISO
 
-          The ISO is split into numbered parts because GitHub Releases limits the size of each individual asset.
-          Download every .part-* file into one folder, then join them in order:
+          Download the single file:
+            catos-17-android-17-x86_64.iso.zst
 
-            cat catos-17-android-17-x86_64.iso.part-* > catos-17-android-17-x86_64.iso
+          Verify the compressed download:
+            sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
 
-          Verify the result with:
+          Decompress it with Zstandard:
+            zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
 
+          Verify the resulting ISO:
             sha256sum -c catos-17-android-17-x86_64.iso.sha256
 
           Live USB boot and permanent installation are provided by the upstream LineageOS PC image/PcInstaller.
