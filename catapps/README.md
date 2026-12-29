@@ -14,3 +14,7 @@ The initial `catalog.json` defines the first app entries and their status. It is
 ## Safety and integrity
 
 Before CatApps can install anything, CATOS needs a trusted signing key, signed release metadata, APK hash verification, and an installer flow that uses Android's supported package installation APIs. Never install APKs from an untrusted catalog source.
+
+## ISO packaging
+
+The CATOS ISO builder bundles `CatApps.apk` and `catalog.json` in the ISO's `/catapps` directory. The upstream PC system image is EROFS (read-only), so the remaster does not inject the APK into Android's system partition. Installing CatApps from the live environment is a separate feature and is not claimed to be implemented.
