@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+usage() {
+  echo "CATOS service manager"
+  echo "Usage: catosctl status|list|start NAME|stop NAME|restart NAME"
+}
+
+case "${1:-}" in
+  status) systemctl --failed ;;
+  list) systemctl list-units --type=service --all ;;
+  start|stop|restart)
+    action="$1"
+    service="${2:-}"
+    if [ -z "$service" ]; then usage; exit 2; fi
+    case "$service" in
+      *[!A-Za-z0-9_.@-]*) echo "Invalid service name" >&2; exit 2 ;;
+    esac
+    exec systemctl "$action" "$service"
+    ;;
+  *) usage; exit 2 ;;
+esac
