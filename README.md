@@ -36,23 +36,17 @@ The ISO is based on upstream Android; this repository does not compile a separat
 
 ## Download the release ISO
 
-The GitHub Release provides one compressed file named `catos-17-android-17-x86_64.iso.zst` (not numbered `.part-00` files). Download it together with its checksum files.
+The ISO is larger than GitHub Releases' 2 GB per-file upload limit, so the release links to a single-file GitHub Actions artifact instead of publishing numbered `.part-00` chunks.
 
-1. Verify the compressed file:
-   ```bash
-   sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
-   ```
-2. Decompress it (install the `zstd` utility first if needed):
-   ```bash
-   zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
-   ```
-3. Verify the resulting ISO:
+1. Open the [CATOS 17 Releases](https://github.com/AhmedAppAndroid/Catos-/releases) page and follow the workflow-run download link in the release notes.
+2. Download the `CATOS-17-Single-ISO-x86_64` artifact ZIP and extract it.
+3. The ZIP contains the complete, un-split `catos-17-android-17-x86_64.iso` and its SHA-256 file.
+4. Verify the ISO with:
    ```bash
    sha256sum -c catos-17-android-17-x86_64.iso.sha256
    ```
 
-**GitHub size limit:** GitHub Releases limits each individual asset to 2 GB. The workflow compresses the ISO and checks its size before publishing. If the compressed ISO is still too large, the release step stops instead of creating numbered parts; the original single ISO remains available as the Actions artifact, or it must be hosted on a service that supports larger files.
-
+**Note:** GitHub Actions artifacts expire after 90 days. The Release itself remains published, but its workflow-artifact download may expire; a permanent single-file download requires hosting the ISO on a service that accepts files larger than 2 GB.
 ## Install CATOS
 
 1. Boot the ISO from a USB and test that the live desktop works.
