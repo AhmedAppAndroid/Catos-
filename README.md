@@ -9,7 +9,7 @@
 - XFCE desktop and LightDM login
 - NetworkManager and basic system utilities
 - CATOS service interface: catosctl
-- GitHub Actions workflow to build a bootable hybrid ISO
+- GitHub Actions workflow to build a BIOS + UEFI bootable hybrid ISO and verify its boot entries
 
 ## Build the ISO
 
@@ -18,7 +18,7 @@
 3. Choose **Run workflow** (or push a change to main).
 4. When the workflow succeeds, open its run and download the **catos-amd64-iso** artifact.
 
-The workflow produces a prototype ISO artifact; it does not publish a prebuilt ISO in the repository.
+The workflow produces a prototype ISO artifact after checking for BIOS and UEFI boot entries; it does not publish a prebuilt ISO in the repository.
 
 ## Service interface
 
