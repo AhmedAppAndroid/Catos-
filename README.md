@@ -9,7 +9,7 @@ The upstream PC base supplies the translucent taskbar, Terminal, desktop window 
 ## CATOS additions
 
 - **CATOS boot menu:** the remaster script changes the GRUB text-menu colors and renames the live entries to CATOS 17 while preserving the upstream boot entries and boot parameters.
-- **CatApps:** a small Android launcher app is built from [catapps/app](catapps/app) and placed in `/system/app/CatApps` inside the ISO's ext4 system image.
+- **CatApps:** a small Android launcher app is built from [catapps/app](catapps/app) and bundled at `/catapps/CatApps.apk` alongside the catalog. The upstream Android system image is EROFS and is preserved unchanged; CatApps is not preinstalled.
 - **Catalog:** [catapps/catalog.json](catapps/catalog.json) lists the current app catalog. CatFiles, CatBrowser and CATOS Settings are planned entries; Terminal is supplied by the upstream PC image.
 
 CatApps is currently a catalog viewer. It does not yet download or install other APKs. There is no trusted app repository or package-update backend yet.
