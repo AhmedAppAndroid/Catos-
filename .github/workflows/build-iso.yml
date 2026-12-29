@@ -10,7 +10,7 @@ on:
       - 'scripts/remaster-catos-iso.py'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -69,7 +69,40 @@ jobs:
             catos-17-android-17-x86_64.iso
           sha256sum catos-17-android-17-x86_64.iso > catos-17-android-17-x86_64.iso.sha256
 
-      - name: Publish CATOS 17 bootable ISO
+      - name: Prepare GitHub Release assets (split files below GitHub's per-asset limit)
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          split -b 1900M -d -a 2 catos-17-android-17-x86_64.iso release-assets/catos-17-android-17-x86_64.iso.part-
+          cp catos-17-android-17-x86_64.iso.sha256 release-assets/
+          cat > release-assets/INSTALL.txt <<'EOF'
+          CATOS 17 experimental x86_64 ISO
+
+          The ISO is split into numbered parts because GitHub Releases limits the size of each individual asset.
+          Download every .part-* file into one folder, then join them in order:
+
+            cat catos-17-android-17-x86_64.iso.part-* > catos-17-android-17-x86_64.iso
+
+          Verify the result with:
+
+            sha256sum -c catos-17-android-17-x86_64.iso.sha256
+
+          Live USB boot and permanent installation are provided by the upstream LineageOS PC image/PcInstaller.
+          Permanent installation on specific hardware is not guaranteed; test live boot first.
+          EOF
+
+      - name: Publish CATOS 17 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v17.0.1-beta.1
+          name: CATOS 17 Beta 1
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*
+
+      - name: Publish CATOS 17 bootable ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: CATOS-17-Custom-Bootable-x86_64
