@@ -1,4 +1,4 @@
-name: Prepare CATOS 17 ISO
+name: Build CATOS 17 Bootable ISO
 
 on:
   workflow_dispatch:
@@ -7,24 +7,66 @@ permissions:
   contents: read
 
 jobs:
-  prepare:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - name: Download LineageOS PC 24 (Android 17) base
+      - name: Check out CATOS
+        uses: actions/checkout@v4
+
+      - name: Install Java for CatApps
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build CatApps Android system app
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p catapps/app :app:assembleDebug
+          test -s catapps/app/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Install ISO remaster tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso e2fsprogs
+
+      - name: Download and verify LineageOS PC 24 base ISO
         run: |
           set -euo pipefail
           BASE_URL="https://download.capivapp.com.br/ISO/lineageos-pc-latest.iso"
-          curl --fail --location --retry 3 --output catos17-lineageos24-android17.iso "$BASE_URL"
+          curl --fail --location --retry 3 --output catos17-upstream.iso "$BASE_URL"
           curl --fail --location --retry 3 --output upstream.sha256 "$BASE_URL.sha256"
           EXPECTED="$(awk 'NR==1 {print $1}' upstream.sha256)"
-          echo "$EXPECTED  catos17-lineageos24-android17.iso" > catos17.sha256
-          sha256sum --check catos17.sha256
-      - name: Publish CATOS 17 base ISO
+          echo "$EXPECTED  catos17-upstream.iso" > upstream-check.sha256
+          sha256sum --check upstream-check.sha256
+
+      - name: Remaster bootable CATOS 17 ISO
+        run: |
+          set -euo pipefail
+          python3 scripts/remaster-catos-iso.py \
+            catos17-upstream.iso \
+            catapps/app/app/build/outputs/apk/debug/app-debug.apk \
+            catos-17-android-17-x86_64.iso
+          sha256sum catos-17-android-17-x86_64.iso > catos-17-android-17-x86_64.iso.sha256
+
+      - name: Publish CATOS 17 bootable ISO
         uses: actions/upload-artifact@v4
         with:
-          name: CATOS-17-Android-17-x86_64
+          name: CATOS-17-Custom-Bootable-x86_64
           path: |
-            catos17-lineageos24-android17.iso
-            catos17.sha256
+            catos-17-android-17-x86_64.iso
+            catos-17-android-17-x86_64.iso.sha256
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
