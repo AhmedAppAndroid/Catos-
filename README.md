@@ -29,24 +29,28 @@ Open **Actions → Build CATOS 17 Bootable ISO → Run workflow**. The workflow:
 2. Downloads and checksum-verifies the upstream LineageOS PC 24 ISO.
 3. Bundles CatApps and applies CATOS branding to the GRUB text menu.
 4. Rebuilds the hybrid ISO while preserving the original BIOS/UEFI boot records and signed upstream boot binaries.
-5. Creates a single Zstandard-compressed ISO for the GitHub Release, plus SHA-256 checksums.
-6. Publishes the original uncompressed ISO as the `CATOS-17-Custom-Bootable-x86_64` Actions artifact (90-day retention).
+5. Creates a Zstandard-compressed .iso.zst image and SHA-256 checksum.
+6. Publishes the compressed image on the GitHub Release. If it exceeds GitHub's per-file limit, it is split into numbered parts that must be joined before decompression.
+7. Publishes a compressed-image backup as a GitHub Actions artifact (90-day retention).
 
 The ISO is based on upstream Android; this repository does not compile a separate Android framework or kernel fork. The upstream PcInstaller remains inside the unchanged Android system image.
 
 ## Download the release ISO
 
-The ISO is larger than GitHub Releases' 2 GB per-file upload limit, so the release links to a single-file GitHub Actions artifact instead of publishing numbered `.part-00` chunks.
+The Release publishes a Zstandard-compressed .iso.zst image to reduce download size. Decompress it before writing the ISO to USB. If GitHub's 2 GB per-asset limit requires split parts, join them in order first.
 
-1. Open the [CATOS 17 Releases](https://github.com/AhmedAppAndroid/Catos-/releases) page and follow the workflow-run download link in the release notes.
-2. Download the `CATOS-17-Single-ISO-x86_64` artifact ZIP and extract it.
-3. The ZIP contains the complete, un-split `catos-17-android-17-x86_64.iso` and its SHA-256 file.
-4. Verify the ISO with:
+1. Open the [CATOS 17 Releases](https://github.com/AhmedAppAndroid/Catos-/releases) page and download the compressed image asset(s) and checksum.
+2. If split, join the parts:
    ```bash
-   sha256sum -c catos-17-android-17-x86_64.iso.sha256
+   cat catos-17-android-17-x86_64.iso.zst.*.part > catos-17-android-17-x86_64.iso.zst
+   ```
+3. Verify and decompress:
+   ```bash
+   sha256sum -c catos-17-android-17-x86_64.iso.zst.sha256
+   zstd -d catos-17-android-17-x86_64.iso.zst -o catos-17-android-17-x86_64.iso
    ```
 
-**Note:** GitHub Actions artifacts expire after 90 days. The Release itself remains published, but its workflow-artifact download may expire; a permanent single-file download requires hosting the ISO on a service that accepts files larger than 2 GB.
+The compressed backup Actions artifact expires after 90 days; Release assets remain available.
 ## Install CATOS
 
 1. Boot the ISO from a USB and test that the live desktop works.
